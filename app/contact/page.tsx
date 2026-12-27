@@ -7,9 +7,9 @@ export const metadata: Metadata = contactMetadata
 
 export default function ContactPage() {
   return (
-    <>
+    <div className="page">
       <ContactForm />
       {/* <MapSection /> */}
-    </>
+    </div>
   )
 }

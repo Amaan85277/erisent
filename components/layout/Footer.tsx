@@ -1,75 +1,72 @@
 import Link from 'next/link'
-import { Phone, Mail, MapPin } from 'lucide-react'
+import { contact } from '@/lib/contact'
+import { MailIcon, PhoneIcon, PinIcon } from '@/components/ui/Icons'
 
 export default function Footer() {
   const currentYear = new Date().getFullYear()
 
   return (
-    <footer className="bg-bg-dark text-text-inverse">
-      <div className="container-custom py-20">
-        <div className="grid grid-cols-1 gap-16 md:grid-cols-3">
-          {/* Company Info */}
-          <div>
-            <h3 className="mb-6 text-lg font-semibold text-text-inverse">
-              Erisent Electro Controls
-            </h3>
-            <p className="text-sm text-text-inverse/80 leading-relaxed max-w-sm">
-              Designing and manufacturing efficient, safe, and reliable electrical
-              control panels for industrial and infrastructure applications.
-            </p>
-          </div>
+    <footer className="site-footer">
+      {/* Three-phase stripes */}
+      <div className="bus" aria-hidden="true">
+        <i />
+        <i />
+        <i />
+      </div>
 
-          {/* Quick Links */}
-          <div>
-            <h3 className="mb-6 text-lg font-semibold text-text-inverse">Quick Links</h3>
-            <ul className="space-y-4 text-sm">
-              <li>
-                <Link href="/" className="text-text-inverse/80 hover:text-text-inverse transition-colors duration-200">
-                  Home
-                </Link>
-              </li>
-              <li>
-                <Link href="/about" className="text-text-inverse/80 hover:text-text-inverse transition-colors duration-200">
-                  About Us
-                </Link>
-              </li>
-              <li>
-                <Link href="/solutions" className="text-text-inverse/80 hover:text-text-inverse transition-colors duration-200">
-                  Solutions
-                </Link>
-              </li>
-              <li>
-                <Link href="/contact" className="text-text-inverse/80 hover:text-text-inverse transition-colors duration-200">
-                  Contact
-                </Link>
-              </li>
-            </ul>
-          </div>
-
-          {/* Contact Info */}
-          <div>
-            <h3 className="mb-6 text-lg font-semibold text-text-inverse">Contact</h3>
-            <ul className="space-y-5 text-sm">
-              <li className="flex items-start gap-3">
-                <Phone className="mt-0.5 h-5 w-5 flex-shrink-0 text-accent" />
-                <span className="text-text-inverse/80">+91 9899027881</span>
-              </li>
-              <li className="flex items-start gap-3">
-                <Mail className="mt-0.5 h-5 w-5 flex-shrink-0 text-accent" />
-                <span className="text-text-inverse/80">sales@erisent.com</span>
-              </li>
-              <li className="flex items-start gap-3">
-                <MapPin className="mt-0.5 h-5 w-5 flex-shrink-0 text-accent" />
-                <span className="text-text-inverse/80">Workshop / Office Address</span>
-              </li>
-            </ul>
-          </div>
+      <div className="foot">
+        <div>
+          <h2>Erisent Electro Controls</h2>
+          <p>
+            Designing and manufacturing efficient, safe, and reliable electrical control panels for
+            industrial and infrastructure applications.
+          </p>
         </div>
 
-        <div className="mt-16 border-t border-border-dark pt-8 text-center text-sm text-text-inverse/60">
-          <p>© {currentYear} Erisent Electro Controls. All rights reserved.</p>
+        <div>
+          <h2>Quick Links</h2>
+          <ul>
+            <li>
+              <Link href="/">Home</Link>
+            </li>
+            <li>
+              <Link href="/about">About Us</Link>
+            </li>
+            <li>
+              <Link href="/solutions">Solutions</Link>
+            </li>
+            <li>
+              <Link href="/contact">Contact</Link>
+            </li>
+          </ul>
+        </div>
+
+        <div>
+          <h2>Contact</h2>
+          <ul>
+            <li>
+              <a className="row" href={contact.phoneHref}>
+                <PhoneIcon />
+                {contact.phone}
+              </a>
+            </li>
+            <li>
+              <a className="row" href={`mailto:${contact.email}`}>
+                <MailIcon />
+                {contact.email}
+              </a>
+            </li>
+            <li>
+              <span className="row">
+                <PinIcon />
+                {contact.address}
+              </span>
+            </li>
+          </ul>
         </div>
       </div>
+
+      <p className="legal">© {currentYear} Erisent Electro Controls. All rights reserved.</p>
     </footer>
   )
 }

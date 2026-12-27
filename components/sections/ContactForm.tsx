@@ -1,159 +1,258 @@
 'use client'
 
-import { useState, FormEvent } from 'react'
+import { useRef, useState, type ChangeEvent, type FormEvent } from 'react'
 import emailjs from '@emailjs/browser'
-import { Send, CheckCircle, AlertCircle } from 'lucide-react'
+import { contact, whatsappDigits, whatsappUrl } from '@/lib/contact'
+import { solutions } from '@/lib/solutions'
+import { track } from '@/lib/track'
+import { ArrowIcon, MailIcon, PhoneIcon, PinIcon } from '@/components/ui/Icons'
+import WhatsAppLink from '@/components/ui/WhatsAppLink'
+
+const NOT_SURE = 'Not sure'
+const panelOptions = [...solutions.map((solution) => solution.title), NOT_SURE]
+const emptyForm = { name: '', phone: '', email: '', message: '' }
+
+type Status = 'idle' | 'sending' | 'success' | 'error'
+type CheckedField = 'name' | 'phone' | 'email'
 
 export default function ContactForm() {
-  const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    phone: '',
-    message: '',
-  })
-  const [status, setStatus] = useState<'idle' | 'sending' | 'success' | 'error'>('idle')
-  const [errorMessage, setErrorMessage] = useState('')
+  const [formData, setFormData] = useState(emptyForm)
+  const [panels, setPanels] = useState<string[]>([])
+  const [errors, setErrors] = useState<Partial<Record<CheckedField, string>>>({})
+  const [status, setStatus] = useState<Status>('idle')
+  const formRef = useRef<HTMLFormElement>(null)
 
-  const handleChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
-  ) => {
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value,
+  const notSure = panels.includes(NOT_SURE)
+  const chatUrl = whatsappUrl({
+    panels: panels.filter((panel) => panel !== NOT_SURE),
+    notSure,
+    message: formData.message,
+  })
+
+  const errorFor = (field: HTMLInputElement) => {
+    if (field.checkValidity()) return ''
+    if (field.name === 'phone' && field.value.trim()) {
+      return 'Please enter a phone number with at least 10 digits.'
+    }
+    return field.validationMessage
+  }
+
+  const handleChange = (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    const field = e.target
+    setFormData((current) => ({ ...current, [field.name]: field.value }))
+    if (field instanceof HTMLInputElement && errors[field.name as CheckedField]) {
+      setErrors((current) => ({ ...current, [field.name]: errorFor(field) }))
+    }
+  }
+
+  // "Not sure" and the named panels exclude each other
+  const togglePanel = (panel: string) => {
+    setPanels((current) => {
+      if (current.includes(panel)) return current.filter((item) => item !== panel)
+      if (panel === NOT_SURE) return [NOT_SURE]
+      return panelOptions.filter(
+        (item) => item !== NOT_SURE && (item === panel || current.includes(item))
+      )
     })
   }
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
+    if (status === 'sending') return
+
+    const fields = Array.from(
+      formRef.current?.querySelectorAll<HTMLInputElement>('input.field') ?? []
+    )
+    setErrors(Object.fromEntries(fields.map((field) => [field.name, errorFor(field)])))
+    const firstInvalid = fields.find((field) => !field.checkValidity())
+    if (firstInvalid) {
+      setStatus('idle')
+      firstInvalid.focus()
+      return
+    }
+
     setStatus('sending')
-    setErrorMessage('')
 
     try {
-      // Initialize EmailJS (replace with your actual service ID, template ID, and public key)
-      // These should be set as environment variables
+      // Set as environment variables
       const serviceId = process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID || 'your_service_id'
       const templateId = process.env.NEXT_PUBLIC_EMAILJS_TEMPLATE_ID || 'your_template_id'
       const publicKey = process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY || 'your_public_key'
 
-      await emailjs.send(serviceId, templateId, formData, publicKey)
+      const name = formData.name.trim()
+      const email = formData.email.trim()
 
+      // These names must match the variables in the EmailJS template
+      await emailjs.send(
+        serviceId,
+        templateId,
+        {
+          name,
+          phone: formData.phone.trim(),
+          email,
+          message: formData.message.trim(),
+          panels: panels.join(', '),
+          whatsapp: whatsappDigits(formData.phone),
+          // Email is optional, so Reply-To always needs a valid address to fall back on
+          reply_to: email || contact.email,
+        },
+        publicKey
+      )
+
+      track('form_send')
       setStatus('success')
-      setFormData({ name: '', email: '', phone: '', message: '' })
+      setFormData(emptyForm)
+      setPanels([])
     } catch (error) {
       console.error('EmailJS error:', error)
       setStatus('error')
-      setErrorMessage(
-        'Failed to send message. Please try again or contact us directly via phone or email.'
-      )
     }
   }
 
+  const fieldProps = (name: CheckedField) => ({
+    id: name,
+    name,
+    className: 'field',
+    value: formData[name],
+    onChange: handleChange,
+    'aria-invalid': Boolean(errors[name]),
+    'aria-describedby': `${name}-err`,
+  })
+
   return (
-    <section className="section-padding bg-bg-primary">
-      <div className="container-custom">
-        <div className="mx-auto max-w-2xl">
-          <h2 className="mb-16 text-center text-3xl font-bold text-text-primary lg:text-4xl xl:text-5xl tracking-tight">
-            Get in Touch
-          </h2>
-
-          <form onSubmit={handleSubmit} className="space-y-8">
-            <div>
-              <label htmlFor="name" className="mb-3 block text-sm font-semibold text-text-primary">
-                Name <span className="text-error">*</span>
-              </label>
-              <input
-                type="text"
-                id="name"
-                name="name"
-                required
-                value={formData.name}
-                onChange={handleChange}
-                className="w-full rounded-xl border border-border bg-bg-surface px-6 py-4 text-text-primary placeholder:text-text-muted focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20 transition-all duration-200"
-                placeholder="Your full name"
-              />
-            </div>
-
-            <div>
-              <label htmlFor="email" className="mb-3 block text-sm font-semibold text-text-primary">
-                Email <span className="text-error">*</span>
-              </label>
-              <input
-                type="email"
-                id="email"
-                name="email"
-                required
-                value={formData.email}
-                onChange={handleChange}
-                className="w-full rounded-xl border border-border bg-bg-surface px-6 py-4 text-text-primary placeholder:text-text-muted focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20 transition-all duration-200"
-                placeholder="your.email@example.com"
-              />
-            </div>
-
-            <div>
-              <label htmlFor="phone" className="mb-3 block text-sm font-semibold text-text-primary">
-                Phone (Optional)
-              </label>
-              <input
-                type="tel"
-                id="phone"
-                name="phone"
-                value={formData.phone}
-                onChange={handleChange}
-                className="w-full rounded-xl border border-border bg-bg-surface px-6 py-4 text-text-primary placeholder:text-text-muted focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20 transition-all duration-200"
-                placeholder="+91 XXX XXX XXXX"
-              />
-            </div>
-
-            <div>
-              <label htmlFor="message" className="mb-3 block text-sm font-semibold text-text-primary">
-                Message <span className="text-error">*</span>
-              </label>
-              <textarea
-                id="message"
-                name="message"
-                required
-                rows={6}
-                value={formData.message}
-                onChange={handleChange}
-                className="w-full rounded-xl border border-border bg-bg-surface px-6 py-4 text-text-primary placeholder:text-text-muted focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20 transition-all duration-200 resize-none"
-                placeholder="Tell us about your requirements..."
-              />
-            </div>
-
-            <button
-              type="submit"
-              disabled={status === 'sending'}
-              className="w-full rounded-xl bg-accent px-8 py-4 font-semibold text-text-inverse transition-all duration-300 hover:bg-accent-hover hover:shadow-xl hover:shadow-accent/25 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:shadow-none"
-            >
-              {status === 'sending' ? (
-                'Sending...'
-              ) : (
-                <>
-                  <span className="inline-flex items-center gap-2">
-                    Send Message
-                    <Send className="h-5 w-5" />
-                  </span>
-                </>
-              )}
-            </button>
-
-            {/* Status Messages */}
-            {status === 'success' && (
-              <div className="flex items-center gap-3 rounded-xl bg-success/10 border border-success/20 p-5 text-success">
-                <CheckCircle className="h-5 w-5 flex-shrink-0" />
-                <p className="font-medium">Message sent successfully! We&apos;ll get back to you soon.</p>
-              </div>
-            )}
-
-            {status === 'error' && (
-              <div className="flex items-start gap-3 rounded-xl bg-error/10 border border-error/20 p-5 text-error">
-                <AlertCircle className="h-5 w-5 flex-shrink-0 mt-0.5" />
-                <p className="font-medium">{errorMessage || 'An error occurred. Please try again.'}</p>
-              </div>
-            )}
-          </form>
-        </div>
+    <section className="contact">
+      <div className="contact-info">
+        <h1>Get in Touch</h1>
+        <ul>
+          <li>
+            <a className="row" href={contact.phoneHref}>
+              <PhoneIcon />
+              {contact.phone}
+            </a>
+          </li>
+          <li>
+            <WhatsAppLink className="row wa" href={chatUrl}>
+              WhatsApp
+            </WhatsAppLink>
+          </li>
+          <li>
+            <a className="row" href={`mailto:${contact.email}`}>
+              <MailIcon />
+              {contact.email}
+            </a>
+          </li>
+          <li>
+            <span className="row">
+              <PinIcon />
+              {contact.address}
+            </span>
+          </li>
+        </ul>
       </div>
+
+      <form ref={formRef} className="quote-form" onSubmit={handleSubmit} noValidate>
+        <div className="full">
+          <label htmlFor="name">
+            Name <b aria-hidden="true">*</b>
+          </label>
+          <input
+            {...fieldProps('name')}
+            type="text"
+            autoComplete="name"
+            required
+            placeholder="Your full name"
+          />
+          <p className="err" id="name-err">
+            {errors.name}
+          </p>
+        </div>
+
+        <div>
+          <label htmlFor="phone">
+            Phone <b aria-hidden="true">*</b>
+          </label>
+          <input
+            {...fieldProps('phone')}
+            type="tel"
+            autoComplete="tel"
+            required
+            pattern="(\D*\d){10,15}\D*"
+            placeholder="+91 XXX XXX XXXX"
+          />
+          <p className="err" id="phone-err">
+            {errors.phone}
+          </p>
+        </div>
+
+        <div>
+          <label htmlFor="email">Email (Optional)</label>
+          <input
+            {...fieldProps('email')}
+            type="email"
+            autoComplete="email"
+            placeholder="your.email@example.com"
+          />
+          <p className="err" id="email-err">
+            {errors.email}
+          </p>
+        </div>
+
+        <div className="full">
+          <label htmlFor="message">Message (Optional)</label>
+          <textarea
+            id="message"
+            name="message"
+            className="field"
+            rows={4}
+            value={formData.message}
+            onChange={handleChange}
+            placeholder="Tell us about your requirements..."
+          />
+        </div>
+
+        <fieldset className="full">
+          <legend>Which panels do you need? (Optional)</legend>
+          <div className="tags">
+            {panelOptions.map((panel) => (
+              <label key={panel} className="tag">
+                <input
+                  type="checkbox"
+                  checked={panels.includes(panel)}
+                  onChange={() => togglePanel(panel)}
+                />
+                {panel}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+
+        <div className="full send">
+          <button className="btn" type="submit" disabled={status === 'sending'}>
+            {status === 'sending' ? (
+              'Sending...'
+            ) : (
+              <>
+                Send Message
+                <ArrowIcon />
+              </>
+            )}
+          </button>
+          <WhatsAppLink href={chatUrl}>WhatsApp</WhatsAppLink>
+        </div>
+
+        <div className="full" role="status">
+          {status === 'success' && (
+            <p className="form-status sent">
+              Message sent successfully! We&apos;ll get back to you soon.
+            </p>
+          )}
+          {status === 'error' && (
+            <p className="form-status failed">
+              Failed to send message. Please try again or contact us directly via phone or email.
+            </p>
+          )}
+        </div>
+      </form>
     </section>
   )
 }
