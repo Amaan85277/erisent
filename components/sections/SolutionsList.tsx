@@ -1,6 +1,7 @@
-import Image from 'next/image'
 import { whatsappUrl } from '@/lib/contact'
+import { SOLUTION_PHOTO_SIZES } from '@/lib/photoSizes'
 import { solutions } from '@/lib/solutions'
+import Photo from '@/components/ui/Photo'
 import WhatsAppLink from '@/components/ui/WhatsAppLink'
 
 export default function SolutionsList() {
@@ -14,13 +15,14 @@ export default function SolutionsList() {
       </section>
 
       <section className="band sols">
-        {solutions.map((solution) => (
+        {solutions.map((solution, i) => (
           <figure key={solution.id} id={solution.id}>
             <div className="zoom">
-              <Image
-                src={solution.image}
+              <Photo
+                name={solution.photo}
                 alt={`${solution.title} - Industrial electrical control panel`}
-                sizes="(max-width: 700px) 90vw, 55vw"
+                priority={i < 2}
+                sizes={SOLUTION_PHOTO_SIZES}
                 className={solution.showWhole ? 'fit' : undefined}
               />
             </div>

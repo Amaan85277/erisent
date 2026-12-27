@@ -4,6 +4,7 @@ import './globals.css'
 import Header from '@/components/layout/Header'
 import Footer from '@/components/layout/Footer'
 import PageEffects from '@/components/layout/PageEffects'
+import PreloadPhotos from '@/components/layout/PreloadPhotos'
 
 const archivo = Archivo({
   subsets: ['latin'],
@@ -86,6 +87,7 @@ export default function RootLayout({
         <main>{children}</main>
         <Footer />
         <PageEffects />
+        <PreloadPhotos />
       </body>
     </html>
   )

@@ -1,10 +1,10 @@
 'use client'
 
 import { useState } from 'react'
-import Image from 'next/image'
 import Link from 'next/link'
 import { solutions } from '@/lib/solutions'
 import { ArrowIcon } from '@/components/ui/Icons'
+import Photo from '@/components/ui/Photo'
 
 export default function SolutionsIndex() {
   const [active, setActive] = useState(0)
@@ -21,7 +21,7 @@ export default function SolutionsIndex() {
                 onPointerEnter={() => setActive(i)}
                 onFocus={() => setActive(i)}
               >
-                <Image src={solution.image} alt="" sizes="104px" />
+                <Photo name={solution.photo} alt="" sizes="104px" />
                 {solution.title}
                 <ArrowIcon />
               </Link>
@@ -30,9 +30,9 @@ export default function SolutionsIndex() {
         </ul>
         <div className="preview" aria-hidden="true">
           {solutions.map((solution, i) => (
-            <Image
+            <Photo
               key={solution.id}
-              src={solution.image}
+              name={solution.photo}
               alt=""
               fill
               sizes="(max-width: 960px) 1px, 45vw"

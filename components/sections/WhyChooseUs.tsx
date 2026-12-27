@@ -1,5 +1,4 @@
-import Image from 'next/image'
-import plcPanelImage from '@/public/plc-panel.jpg'
+import Photo from '@/components/ui/Photo'
 
 const reasons = [
   {
@@ -28,8 +27,8 @@ export default function WhyChooseUs() {
   return (
     <section className="band why">
       <div className="why-photo">
-        <Image
-          src={plcPanelImage}
+        <Photo
+          name="plc-panel"
           alt="PLC Control Panels - Industrial electrical control panel"
           fill
           sizes="(max-width: 960px) 90vw, 40vw"

@@ -1,5 +1,5 @@
-import Image from 'next/image'
-import distributionBoardImage from '@/public/distribution-boards.webp'
+import { ABOUT_PHOTO_SIZES } from '@/lib/photoSizes'
+import Photo from '@/components/ui/Photo'
 
 export default function AboutCompany() {
   return (
@@ -14,11 +14,12 @@ export default function AboutCompany() {
       </section>
 
       <section className="band about-body">
-        <Image
+        <Photo
           className="wide"
-          src={distributionBoardImage}
+          name="distribution-boards"
           alt="Distribution Boards - Industrial electrical control panel"
-          sizes="(max-width: 960px) 90vw, 50vw"
+          priority
+          sizes={ABOUT_PHOTO_SIZES}
         />
         <div className="about-text">
           <p>

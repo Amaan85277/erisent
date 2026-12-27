@@ -1,9 +1,8 @@
-import Image from 'next/image'
 import Link from 'next/link'
 import { ArrowIcon } from '@/components/ui/Icons'
+import Photo from '@/components/ui/Photo'
 import HeroPhrases from '@/components/ui/HeroPhrases'
 import WhatsAppLink from '@/components/ui/WhatsAppLink'
-import heroImage from '@/public/hero-panel.jpg'
 
 export default function HomeHero() {
   return (
@@ -31,8 +30,8 @@ export default function HomeHero() {
 
       {/* Photo: Raymond Sime, Unsplash License */}
       <div className="hero-photo">
-        <Image
-          src={heroImage}
+        <Photo
+          name="hero-panel"
           alt="Industrial electrical control panel"
           fill
           priority
