@@ -89,8 +89,10 @@ a{color:inherit}
 .hero h1{font-size:clamp(2rem,1.2rem + 2.4vw,3.25rem)}
 .deliver{font-size:var(--t-lead);line-height:1.4}
 .phrases{display:grid;font-weight:650}
-.phrases span{grid-area:1/1;opacity:0;transform:translateY(8px);transition:opacity 260ms ease-out,transform 260ms ease-out}
-.phrases .on{opacity:1;transform:none}
+/* The old phrase lifts away before the new one rises in, so the letters never overlap */
+.phrases span{grid-area:1/1;opacity:0;transform:translateY(.5em);transition:opacity 200ms ease-in,transform 200ms ease-in;will-change:opacity,transform}
+.phrases .was{transform:translateY(-.4em)}
+.phrases .on{opacity:1;transform:none;transition:opacity 300ms ease-out 200ms,transform 300ms cubic-bezier(.2,.7,.3,1) 200ms}
 .lamps{display:flex;margin:4px 0 0 -10px}
 .lamps button{width:44px;height:44px;padding:10px;border:0;background:none;cursor:pointer}
 /* Panel pilot lamps: metal bezel, domed ribbed lens, dark tint when off, lit from inside when on */

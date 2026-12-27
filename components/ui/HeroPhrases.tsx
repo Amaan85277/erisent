@@ -10,12 +10,18 @@ const lamps = [
 
 /** Rotating phrases with a pilot lamp for each. Choosing a lamp holds its phrase. */
 export default function HeroPhrases() {
-  const [active, setActive] = useState(0)
+  const [{ active, previous }, setPhrase] = useState({ active: 0, previous: -1 })
   const [held, setHeld] = useState(false)
+
+  const show = (next: (current: number) => number) =>
+    setPhrase((state) => {
+      const target = next(state.active)
+      return target === state.active ? state : { active: target, previous: state.active }
+    })
 
   useEffect(() => {
     if (held || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    const timer = setInterval(() => setActive((n) => (n + 1) % lamps.length), 3000)
+    const timer = setInterval(() => show((n) => (n + 1) % lamps.length), 3000)
     return () => clearInterval(timer)
   }, [held])
 
@@ -25,7 +31,11 @@ export default function HeroPhrases() {
         Delivering{' '}
         <span className="phrases">
           {lamps.map(({ phrase }, i) => (
-            <span key={phrase} className={i === active ? 'on' : undefined} aria-hidden={i !== active}>
+            <span
+              key={phrase}
+              className={i === active ? 'on' : i === previous ? 'was' : undefined}
+              aria-hidden={i !== active}
+            >
               {phrase}
             </span>
           ))}
@@ -40,7 +50,7 @@ export default function HeroPhrases() {
             aria-pressed={i === active}
             aria-label={phrase}
             onClick={() => {
-              setActive(i)
+              show(() => i)
               setHeld(true)
             }}
           >
