@@ -1,13 +1,14 @@
 import type { Metadata } from 'next'
-import { Plus_Jakarta_Sans } from 'next/font/google'
+import { Archivo } from 'next/font/google'
 import './globals.css'
 import Header from '@/components/layout/Header'
 import Footer from '@/components/layout/Footer'
+import PageEffects from '@/components/layout/PageEffects'
 
-const plusJakarta = Plus_Jakarta_Sans({
+const archivo = Archivo({
   subsets: ['latin'],
-  variable: '--font-plus-jakarta',
-  weight: ['400', '500', '600', '700'],
+  variable: '--font-archivo',
+  axes: ['wdth'],
 })
 
 export const metadata: Metadata = {
@@ -60,6 +61,8 @@ export default function RootLayout({
     description: 'Designing and manufacturing efficient, safe, and reliable electrical control panels for industrial and infrastructure applications.',
     address: {
       '@type': 'PostalAddress',
+      addressLocality: 'Nangloi',
+      addressRegion: 'New Delhi',
       addressCountry: 'IN',
     },
     contactPoint: {
@@ -78,10 +81,11 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema) }}
         />
       </head>
-      <body className={plusJakarta.variable}>
+      <body className={archivo.variable}>
         <Header />
-        <main className="min-h-screen">{children}</main>
+        <main>{children}</main>
         <Footer />
+        <PageEffects />
       </body>
     </html>
   )

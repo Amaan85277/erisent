@@ -1,0 +1,24 @@
+<div style="background:#ebebe8;padding:24px 12px;font-family:Arial,Helvetica,sans-serif;color:#1e2124">
+  <div style="max-width:560px;margin:0 auto;background:#ffffff;border:1px solid #c6c8c8">
+    <div style="background:#1e2124;padding:18px 24px;color:#ffffff;font-size:18px;font-weight:bold">New enquiry from the website</div>
+    <div style="padding:24px">
+      <p style="margin:0 0 4px;font-size:13px;color:#4d5257">Name</p>
+      <p style="margin:0 0 18px;font-size:18px;font-weight:bold">{{name}}</p>
+
+      <p style="margin:0 0 4px;font-size:13px;color:#4d5257">Phone</p>
+      <p style="margin:0 0 18px;font-size:22px;font-weight:bold"><a href="tel:{{phone}}" style="color:#1d63c9;text-decoration:none">{{phone}}</a></p>
+
+      <p style="margin:0 0 4px;font-size:13px;color:#4d5257">Email</p>
+      <p style="margin:0 0 18px;font-size:16px">{{#email}}<a href="mailto:{{email}}" style="color:#1d63c9">{{email}}</a>{{/email}}{{^email}}Not given. Please call or WhatsApp.{{/email}}</p>
+
+      <p style="margin:0 0 4px;font-size:13px;color:#4d5257">Panels needed</p>
+      <p style="margin:0 0 18px;font-size:16px">{{#panels}}{{panels}}{{/panels}}{{^panels}}Not selected{{/panels}}</p>
+
+      <p style="margin:0 0 4px;font-size:13px;color:#4d5257">Message</p>
+      <p style="margin:0 0 24px;font-size:16px;line-height:1.5;white-space:pre-line">{{#message}}{{message}}{{/message}}{{^message}}No message{{/message}}</p>
+
+      <a href="tel:{{phone}}" style="display:inline-block;margin:0 8px 8px 0;padding:13px 22px;background:#1d63c9;color:#ffffff;font-size:16px;font-weight:bold;text-decoration:none">Call</a>
+      <a href="https://wa.me/{{whatsapp}}" style="display:inline-block;margin:0 0 8px;padding:13px 22px;background:#0f7f45;color:#ffffff;font-size:16px;font-weight:bold;text-decoration:none">Reply on WhatsApp</a>
+    </div>
+  </div>
+</div>

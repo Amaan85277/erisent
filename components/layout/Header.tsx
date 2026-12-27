@@ -1,73 +1,78 @@
 'use client'
 
+import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
-import { useState } from 'react'
-import { Menu, X } from 'lucide-react'
+import { usePathname } from 'next/navigation'
+import { contact } from '@/lib/contact'
+import { PhoneIcon } from '@/components/ui/Icons'
+import WhatsAppLink from '@/components/ui/WhatsAppLink'
+
+const navLinks = [
+  { href: '/', label: 'Home' },
+  { href: '/about', label: 'About' },
+  { href: '/solutions', label: 'Solutions' },
+  { href: '/contact', label: 'Contact' },
+]
 
 export default function Header() {
+  const pathname = usePathname()
   const [isMenuOpen, setIsMenuOpen] = useState(false)
+  const menuButton = useRef<HTMLButtonElement>(null)
 
-  const navLinks = [
-    { href: '/', label: 'Home' },
-    { href: '/about', label: 'About' },
-    { href: '/solutions', label: 'Solutions' },
-    { href: '/contact', label: 'Contact' },
-  ]
+  useEffect(() => {
+    if (!isMenuOpen) return
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return
+      setIsMenuOpen(false)
+      menuButton.current?.focus()
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [isMenuOpen])
 
   return (
-    <header className="sticky top-0 z-50 bg-bg-primary/95 backdrop-blur-md border-b border-border shadow-sm">
-      <nav className="container-custom">
-        <div className="flex h-20 items-center justify-between">
-          <Link href="/" className="text-xl font-bold text-primary transition-colors hover:text-primary-dark">
-            Erisent Electro Controls
-          </Link>
+    <header className="site-header">
+      <div className="bar">
+        <Link className="brand" href="/" onClick={() => setIsMenuOpen(false)}>
+          Erisent Electro Controls
+        </Link>
 
-          {/* Desktop Navigation */}
-          <div className="hidden md:flex md:items-center md:space-x-10">
+        <nav id="main-nav" className={isMenuOpen ? 'site-nav open' : 'site-nav'} aria-label="Main">
+          <ul>
             {navLinks.map((link) => (
-              <Link
-                key={link.href}
-                href={link.href}
-                className="text-text-secondary font-medium transition-colors hover:text-primary"
-              >
-                {link.label}
-              </Link>
-            ))}
-          </div>
-
-          {/* Mobile Menu Button */}
-          <button
-            className="md:hidden text-text-primary"
-            onClick={() => setIsMenuOpen(!isMenuOpen)}
-            aria-label="Toggle menu"
-            aria-expanded={isMenuOpen}
-          >
-            {isMenuOpen ? (
-              <X className="h-6 w-6" />
-            ) : (
-              <Menu className="h-6 w-6" />
-            )}
-          </button>
-        </div>
-
-        {/* Mobile Navigation */}
-        {isMenuOpen && (
-          <div className="border-t border-border py-6 md:hidden">
-            <div className="flex flex-col space-y-4">
-              {navLinks.map((link) => (
+              <li key={link.href}>
                 <Link
-                  key={link.href}
                   href={link.href}
-                  className="text-text-secondary font-medium transition-colors hover:text-primary"
+                  aria-current={pathname === link.href ? 'page' : undefined}
                   onClick={() => setIsMenuOpen(false)}
                 >
                   {link.label}
                 </Link>
-              ))}
-            </div>
-          </div>
-        )}
-      </nav>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        <a className="tel" href={contact.phoneHref} aria-label={`Call ${contact.phone}`}>
+          <PhoneIcon />
+          <span>{contact.phone}</span>
+        </a>
+        <WhatsAppLink className="wa wa-top" label="WhatsApp" />
+
+        <button
+          ref={menuButton}
+          className="menu-btn"
+          type="button"
+          onClick={() => setIsMenuOpen(!isMenuOpen)}
+          aria-label="Toggle menu"
+          aria-expanded={isMenuOpen}
+          aria-controls="main-nav"
+        >
+          <svg className="ico" viewBox="0 0 24 24" aria-hidden="true">
+            <path d={isMenuOpen ? 'M5 5l14 14M19 5L5 19' : 'M3 6h18M3 12h18M3 18h18'} />
+          </svg>
+        </button>
+      </div>
     </header>
   )
 }

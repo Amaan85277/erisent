@@ -51,7 +51,7 @@ export const theme = {
   
   typography: {
     fontFamily: {
-      sans: 'var(--font-plus-jakarta)',
+      sans: 'var(--font-archivo)',
     },
     letterSpacing: {
       heading: '0.01em',
